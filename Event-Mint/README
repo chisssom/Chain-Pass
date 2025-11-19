@@ -1,0 +1,261 @@
+# EventMaster - Decentralized Event Ticketing Platform
+
+A comprehensive blockchain-based ticketing system built on the Stacks blockchain that enables event organizers to create, manage, and sell tickets while providing secure ticket ownership, transfers, and validation for attendees.
+
+## Overview
+EventMaster revolutionizes event ticketing by leveraging blockchain technology to provide transparency, security, and true ownership of event tickets. The platform eliminates ticket fraud, enables secure peer-to-peer transfers, and ensures fair pricing through smart contract automation.
+
+## Features
+### For Event Organizers
+- **Create Events**: Launch events with customizable details including title, description, venue, capacity, and pricing
+- **Manage Events**: Update event information and toggle sales status on-demand
+- **Automatic Revenue Distribution**: Receive payments instantly with automated platform fee deduction
+- **Portfolio Tracking**: View all created events in one place (up to 100 events per organizer)
+- **Emergency Controls**: Admin-level event disabling for security purposes
+
+### For Attendees
+- **Secure Ticket Purchasing**: Buy tickets with STX cryptocurrency
+- **Bulk Purchases**: Purchase up to 10 tickets in a single transaction
+- **Ticket Transfers**: Transfer tickets to other users securely on-chain
+- **Ownership Verification**: Cryptographically prove ticket ownership
+- **Ticket Redemption**: Redeem tickets for event entry with tamper-proof validation
+- **Purchase History**: Track all tickets owned per event (up to 50 tickets per event)
+
+### Platform Features
+- **Transparent Fee Structure**: 2.5% default platform fee (adjustable up to 10%)
+- **Sold-Out Protection**: Automatic capacity management prevents overselling
+- **Time-based Validation**: Events automatically become unavailable after their scheduled time
+- **Real-time Availability**: Cached availability status for optimal performance
+- **Anti-fraud Mechanisms**: Tickets can only be used once and ownership is immutable
+
+## Technical Specifications
+### Constants
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `MAXIMUM-TICKETS-PER-USER` | 10 | Maximum tickets per bulk purchase |
+| `MAXIMUM-EVENTS-PER-ORGANIZER` | 100 | Maximum events per organizer |
+| `MAXIMUM-USER-TICKET-LISTS` | 50 | Maximum tickets per user per event |
+| `DEFAULT-PLATFORM-FEE-BASIS-POINTS` | 250 | Default platform fee (2.5%) |
+| `MAXIMUM-PLATFORM-FEE-BASIS-POINTS` | 1000 | Maximum allowable platform fee (10%) |
+| `BASIS-POINTS-DIVISOR` | 10000 | Divisor for basis points calculation |
+| `MAXIMUM-TICKET-SUPPLY-LIMIT` | 10000 | Maximum tickets per event |
+
+### Error Codes
+| Code | Error | Description |
+|------|-------|-------------|
+| u100 | `ERR-UNAUTHORIZED-ACCESS` | User not authorized for this action |
+| u101 | `ERR-RESOURCE-NOT-FOUND` | Event or ticket does not exist |
+| u102 | `ERR-PERMISSION-DENIED` | Insufficient permissions |
+| u103 | `ERR-RESOURCE-ALREADY-EXISTS` | Resource already exists |
+| u104 | `ERR-INSUFFICIENT-PAYMENT` | Payment amount insufficient |
+| u105 | `ERR-EVENT-INACTIVE` | Event sales are inactive |
+| u106 | `ERR-TICKETS-SOLD-OUT` | All tickets have been sold |
+| u107 | `ERR-TICKET-ALREADY-USED` | Ticket has already been redeemed |
+| u108 | `ERR-INVALID-INPUT-DATA` | Input validation failed |
+| u109 | `ERR-PAYMENT-TRANSFER-FAILED` | Payment transfer unsuccessful |
+| u110 | `ERR-MAXIMUM-CAPACITY-EXCEEDED` | Maximum capacity limit reached |
+| u111 | `ERR-EVENT-DATE-PASSED` | Event date has already passed |
+| u112 | `ERR-ADMIN-ONLY-OPERATION` | Admin privileges required |
+
+## Smart Contract Functions
+### Public Functions
+#### Event Management
+
+**`create-event`**
+```clarity
+(create-event 
+  (event-title (string-ascii 100))
+  (event-description (string-ascii 500))
+  (ticket-price-in-micro-stx uint)
+  (total-ticket-capacity uint)
+  (event-timestamp-in-blocks uint)
+  (venue-location (string-ascii 200))
+)
+```
+Creates a new event and returns the event ID.
+
+**`update-event-details`**
+```clarity
+(update-event-details 
+  (event-id uint)
+  (updated-title (string-ascii 100))
+  (updated-description (string-ascii 500))
+  (updated-venue-location (string-ascii 200))
+)
+```
+Updates event information (organizer only).
+
+**`toggle-event-active-status`**
+```clarity
+(toggle-event-active-status (event-id uint))
+```
+Enables or disables ticket sales for an event (organizer only).
+
+#### Ticket Operations
+
+**`purchase-ticket`**
+```clarity
+(purchase-ticket (event-id uint))
+```
+Purchases a single ticket for the specified event.
+
+**`purchase-multiple-tickets`**
+```clarity
+(purchase-multiple-tickets (event-id uint) (quantity-to-purchase uint))
+```
+Purchases multiple tickets (up to 10) in one transaction.
+
+**`transfer-ticket`**
+```clarity
+(transfer-ticket (ticket-id uint) (recipient-address principal))
+```
+Transfers ticket ownership to another user.
+
+**`redeem-ticket-for-entry`**
+```clarity
+(redeem-ticket-for-entry (ticket-id uint))
+```
+Marks a ticket as used for event entry.
+
+#### Administrative
+
+**`set-platform-fee`**
+```clarity
+(set-platform-fee (new-fee-in-basis-points uint))
+```
+Updates the platform fee percentage (admin only).
+
+**`emergency-disable-event`**
+```clarity
+(emergency-disable-event (event-id uint))
+```
+Emergency function to disable an event (admin only).
+
+**`verify-event-organizer`**
+```clarity
+(verify-event-organizer (event-id uint) (organizer-address principal))
+```
+Verifies if an address is the organizer of an event.
+
+### Read-Only Functions
+
+- `get-event-by-id` - Retrieve event details
+- `get-ticket-by-id` - Retrieve ticket details
+- `get-user-tickets-for-event` - Get user's tickets for a specific event
+- `get-organizer-events` - Get all events created by an organizer
+- `get-platform-fee-in-basis-points` - Get current platform fee
+- `calculate-platform-fee` - Calculate fee for a given price
+- `get-next-event-id` - Get the next available event ID
+- `get-next-ticket-id` - Get the next available ticket ID
+- `is-event-available-for-purchase` - Check if tickets are available
+- `get-remaining-tickets-for-event` - Get remaining ticket count
+- `is-ticket-owned-by-user` - Verify ticket ownership
+- `get-contract-admin` - Get contract administrator address
+
+## Data Structures
+
+### Event Record
+```clarity
+{
+  title: (string-ascii 100),
+  description: (string-ascii 500),
+  organizer: principal,
+  ticket-price-in-micro-stx: uint,
+  total-ticket-capacity: uint,
+  tickets-sold-count: uint,
+  event-timestamp-in-blocks: uint,
+  is-active: bool,
+  venue-location: (string-ascii 200),
+  created-at-block-height: uint
+}
+```
+
+### Ticket Record
+```clarity
+{
+  event-id: uint,
+  current-owner: principal,
+  purchased-at-block-height: uint,
+  is-redeemed: bool,
+  purchase-price-in-micro-stx: uint,
+  original-purchaser: principal
+}
+```
+
+## Usage Examples
+
+### Creating an Event
+```clarity
+(contract-call? .event-master create-event
+  "Tech Conference 2024"
+  "Annual blockchain technology conference featuring industry leaders"
+  u1000000 ;; 1 STX per ticket (1,000,000 micro-STX)
+  u500     ;; 500 tickets available
+  u150000  ;; Event at block height 150000
+  "Downtown Convention Center, Lagos"
+)
+```
+
+### Purchasing a Ticket
+```clarity
+(contract-call? .event-master purchase-ticket u1)
+```
+
+### Buying Multiple Tickets
+```clarity
+(contract-call? .event-master purchase-multiple-tickets u1 u5)
+```
+
+### Transferring a Ticket
+```clarity
+(contract-call? .event-master transfer-ticket 
+  u1 
+  'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7
+)
+```
+
+## Revenue Distribution
+
+For each ticket sale:
+1. **Platform Fee**: 2.5% (default) goes to contract administrator
+2. **Organizer Revenue**: 97.5% goes to event organizer
+3. **Automatic Distribution**: Payments are split and transferred instantly
+
+### Example (1 STX ticket):
+- Ticket Price: 1,000,000 micro-STX (1 STX)
+- Platform Fee: 25,000 micro-STX (0.025 STX)
+- Organizer Receives: 975,000 micro-STX (0.975 STX)
+
+## Security Features
+
+- **Access Control**: Role-based permissions for organizers, users, and admin
+- **Input Validation**: Comprehensive validation of all user inputs
+- **Anti-Replay Protection**: Tickets can only be redeemed once
+- **Ownership Verification**: Cryptographic proof of ticket ownership
+- **Capacity Management**: Prevents overselling through atomic operations
+- **Time-based Controls**: Automatic event expiration
+- **Emergency Controls**: Admin can disable compromised events
+
+## Best Practices
+
+### For Event Organizers
+1. Set realistic ticket capacities based on venue size
+2. Set event timestamps with sufficient buffer time
+3. Keep event descriptions clear and comprehensive
+4. Monitor ticket sales through read-only functions
+5. Update event details if venue or schedule changes
+
+### For Ticket Buyers
+1. Verify event details before purchasing
+2. Check ticket availability to avoid failed transactions
+3. Transfer tickets only to trusted addresses
+4. Keep ticket IDs secure until event day
+5. Redeem tickets only at the event venue
+
+### For Integration Developers
+1. Always check return values and handle errors appropriately
+2. Use read-only functions to check state before transactions
+3. Implement proper error handling for all error codes
+4. Cache event availability data where appropriate
+5. Validate inputs on the frontend before contract calls
